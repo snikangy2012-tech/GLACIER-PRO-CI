@@ -5,7 +5,7 @@ class AppConstants {
   static const String appVersion = '1.0.0';
 
   // API Configuration
-  static const String apiBaseUrl = 'http://localhost:3000/api';
+  static const String apiBaseUrl = 'http://192.168.1.15:3000/api';
   static const Duration apiTimeout = Duration(seconds: 30);
 
   // Storage Keys

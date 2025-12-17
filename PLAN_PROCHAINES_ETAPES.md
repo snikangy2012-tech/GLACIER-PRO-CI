@@ -1,7 +1,121 @@
 # 🗺️ Plan des Prochaines Étapes - Glacier Pro CI
 
-**Date :** 15 Décembre 2025
-**État actuel :** Auth + Clients terminés (35% du projet)
+**Date :** 17 Décembre 2025
+**État actuel :** Auth + Clients terminés + Build Android fonctionnel (40% du projet)
+
+---
+
+## 📱 Session du 17 Décembre 2025 - Build Android & Tests
+
+### ✅ Réalisations
+
+#### 1. Build Android réussi
+- ✅ Configuration Gradle : Core library desugaring activé
+- ✅ Résolution des conflits de dépendances (firebase, flutter_secure_storage)
+- ✅ Migration temporaire vers SharedPreferences (au lieu de FlutterSecureStorage)
+- ✅ Build APK debug réussi (19 minutes première compilation)
+- ✅ Installation sur téléphone Samsung SM A145F
+
+#### 2. Configuration Backend
+- ✅ Backend configuré pour écouter sur `0.0.0.0:3000` (toutes interfaces réseau)
+- ✅ Modification de `backend/src/index.js` : `app.listen(PORT, '0.0.0.0', ...)`
+- ✅ URL API mise à jour : `http://192.168.1.15:3000/api`
+- ✅ CORS configuré correctement pour wildcard (`*`)
+
+#### 3. Tests de connexion
+- ✅ Connexion wireless debugging fonctionnelle
+- ✅ Communication app Android ↔ backend réussie
+- ✅ Authentification admin testée avec succès
+- ✅ Module Clients testé sur mobile
+
+### 🔧 Problèmes Résolus
+
+1. **Erreur CMake Firebase**
+   - Cause : Firebase nécessitait CMake 3.5+
+   - Solution : Commenté temporairement `firebase_core` et `firebase_messaging` dans pubspec.yaml
+
+2. **Erreur ATL FlutterSecureStorage**
+   - Cause : Active Template Library (ATL) manquant dans Visual Studio
+   - Solution : Remplacé FlutterSecureStorage par SharedPreferences
+
+3. **Erreur CORS**
+   - Cause : `process.env.CORS_ORIGIN?.split(',')` transformait `'*'` en `['*']`
+   - Solution : Vérification conditionnelle avant split
+
+4. **Connection Refused**
+   - Cause : Backend écoutait sur localhost uniquement (127.0.0.1)
+   - Solution : Configuration sur `0.0.0.0` pour accepter connexions réseau
+
+5. **Mauvaise IP**
+   - Cause : App configurée sur 192.168.1.3 au lieu de 192.168.1.15
+   - Solution : Vérification avec `ipconfig` et mise à jour de `app_constants.dart`
+
+### ⚠️ Points d'Attention
+
+1. **Pare-feu Windows**
+   - Actuellement désactivé pour les tests
+   - **À faire** : Réactiver et ajouter règle pour port 3000
+   ```powershell
+   netsh advfirewall set allprofiles state on
+   netsh advfirewall firewall add rule name="Node.js Server Port 3000" dir=in action=allow protocol=TCP localport=3000
+   ```
+
+2. **Solutions Temporaires**
+   - SharedPreferences au lieu de FlutterSecureStorage (moins sécurisé)
+   - Firebase désactivé (pas de notifications push)
+   - URL hardcodée (192.168.1.15) - à configurer dynamiquement en production
+
+3. **Windows Desktop Build**
+   - Toujours non fonctionnel (problème Visual Studio toolchain)
+   - Alternative : Chrome/Web build fonctionne
+
+### 📊 Fichiers Modifiés
+
+```
+android/app/build.gradle.kts
+- Ajout isCoreLibraryDesugaringEnabled = true
+- Ajout dependency desugar_jdk_libs:2.0.4
+
+pubspec.yaml
+- Commenté firebase_core
+- Commenté firebase_messaging
+- Commenté flutter_secure_storage
+
+lib/core/constants/app_constants.dart
+- apiBaseUrl: http://192.168.1.15:3000/api
+
+lib/features/auth/data/repositories/auth_repository.dart
+- Remplacé FlutterSecureStorage par SharedPreferences
+
+lib/core/network/dio_client.dart
+- Remplacé FlutterSecureStorage par SharedPreferences
+
+backend/src/index.js
+- app.listen(PORT, '0.0.0.0', ...)
+- Fix CORS origin handling
+```
+
+### 🎯 Prochaines Actions Recommandées
+
+1. **Sécurité**
+   - Réactiver le pare-feu Windows avec règle pour port 3000
+   - Restaurer FlutterSecureStorage quand Visual Studio ATL sera installé
+   - Configurer HTTPS en production
+
+2. **Firebase**
+   - Installer CMake 3.5+ pour Flutter Windows
+   - Restaurer firebase_core et firebase_messaging
+   - Configurer Firebase Cloud Messaging pour notifications
+
+3. **Configuration Dynamique**
+   - Créer fichier .env pour l'app Flutter
+   - Détecter automatiquement l'IP du backend
+   - Support multi-environnements (dev/staging/prod)
+
+4. **Tests**
+   - Tester toutes les fonctionnalités sur Android
+   - Vérifier performances et mémoire
+   - Tests en conditions réelles (réseau instable, etc.)
 
 ---
 

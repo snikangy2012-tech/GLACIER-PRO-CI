@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/dio_client.dart';
 import '../models/login_response.dart';
@@ -8,7 +8,6 @@ import '../models/user_model.dart';
 /// Authentication repository
 class AuthRepository {
   final DioClient _dioClient;
-  final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
   AuthRepository(this._dioClient);
 
@@ -26,14 +25,9 @@ class AuthRepository {
       final loginResponse = LoginResponse.fromJson(response.data);
 
       // Store tokens
-      await _storage.write(
-        key: AppConstants.authTokenKey,
-        value: loginResponse.accessToken,
-      );
-      await _storage.write(
-        key: AppConstants.refreshTokenKey,
-        value: loginResponse.refreshToken,
-      );
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(AppConstants.authTokenKey, loginResponse.accessToken);
+      await prefs.setString(AppConstants.refreshTokenKey, loginResponse.refreshToken);
 
       return loginResponse;
     } on DioException catch (e) {
@@ -65,14 +59,9 @@ class AuthRepository {
       final loginResponse = LoginResponse.fromJson(response.data);
 
       // Store tokens
-      await _storage.write(
-        key: AppConstants.authTokenKey,
-        value: loginResponse.accessToken,
-      );
-      await _storage.write(
-        key: AppConstants.refreshTokenKey,
-        value: loginResponse.refreshToken,
-      );
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(AppConstants.authTokenKey, loginResponse.accessToken);
+      await prefs.setString(AppConstants.refreshTokenKey, loginResponse.refreshToken);
 
       return loginResponse;
     } on DioException catch (e) {
@@ -94,14 +83,16 @@ class AuthRepository {
       // Continue even if API call fails
     } finally {
       // Always clear local storage
-      await _storage.delete(key: AppConstants.authTokenKey);
-      await _storage.delete(key: AppConstants.refreshTokenKey);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(AppConstants.authTokenKey);
+      await prefs.remove(AppConstants.refreshTokenKey);
     }
   }
 
   /// Check if user is authenticated
   Future<bool> isAuthenticated() async {
-    final token = await _storage.read(key: AppConstants.authTokenKey);
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString(AppConstants.authTokenKey);
     return token != null;
   }
 
@@ -117,13 +108,15 @@ class AuthRepository {
 
   /// Get stored token
   Future<String?> getToken() async {
-    return await _storage.read(key: AppConstants.authTokenKey);
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(AppConstants.authTokenKey);
   }
 
   /// Refresh access token
   Future<String> refreshToken() async {
     try {
-      final refreshToken = await _storage.read(key: AppConstants.refreshTokenKey);
+      final prefs = await SharedPreferences.getInstance();
+      final refreshToken = prefs.getString(AppConstants.refreshTokenKey);
       if (refreshToken == null) {
         throw Exception('No refresh token');
       }
@@ -134,10 +127,7 @@ class AuthRepository {
       );
 
       final newAccessToken = response.data['accessToken'];
-      await _storage.write(
-        key: AppConstants.authTokenKey,
-        value: newAccessToken,
-      );
+      await prefs.setString(AppConstants.authTokenKey, newAccessToken);
 
       return newAccessToken;
     } catch (e) {

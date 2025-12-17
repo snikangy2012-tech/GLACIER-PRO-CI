@@ -13,7 +13,15 @@
       "Bash(git init:*)",
       "Bash(git config:*)",
       "Bash(git add:*)",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Bash(flutter run:*)",
+      "Bash(flutter clean:*)",
+      "Bash(taskkill:*)",
+      "Bash(xargs kill:*)",
+      "Bash(dir:*)",
+      "Bash(netstat:*)",
+      "Bash(tee:*)",
+      "Bash(adb devices:*)"
     ]
   }
 }

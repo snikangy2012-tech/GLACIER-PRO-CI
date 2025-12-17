@@ -1,12 +1,11 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import '../constants/app_constants.dart';
 
 /// Dio HTTP client configuration
 class DioClient {
   late final Dio _dio;
-  final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
   DioClient() {
     _dio = Dio(
@@ -39,7 +38,8 @@ class DioClient {
   Interceptor _authInterceptor() {
     return InterceptorsWrapper(
       onRequest: (options, handler) async {
-        final token = await _storage.read(key: AppConstants.authTokenKey);
+        final prefs = await SharedPreferences.getInstance();
+        final token = prefs.getString(AppConstants.authTokenKey);
         if (token != null) {
           options.headers['Authorization'] = 'Bearer $token';
         }
@@ -62,7 +62,8 @@ class DioClient {
   /// Refresh auth token
   Future<bool> _refreshToken() async {
     try {
-      final refreshToken = await _storage.read(key: AppConstants.refreshTokenKey);
+      final prefs = await SharedPreferences.getInstance();
+      final refreshToken = prefs.getString(AppConstants.refreshTokenKey);
       if (refreshToken == null) return false;
 
       final response = await _dio.post(
@@ -71,7 +72,7 @@ class DioClient {
       );
 
       final newToken = response.data['accessToken'];
-      await _storage.write(key: AppConstants.authTokenKey, value: newToken);
+      await prefs.setString(AppConstants.authTokenKey, newToken);
       return true;
     } catch (e) {
       return false;
